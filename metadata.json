@@ -1,0 +1,6 @@
+{
+  "name": "Maya",
+  "description": "Multilingual Bengali, Hindi, and English Android AI companion with Gemini reasoning, emotion awareness, voice interaction, screen understanding, coding help, Android builder, and cloud memory.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

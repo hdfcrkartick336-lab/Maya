@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Maya</string>
+    <string name="accessibility_service_description">Optional screen reader helper for Maya. Only reads visible screen text and UI controls when you explicitly tap Analyze Screen inside Maya.</string>
+
+    <!-- Navigation -->
+    <string name="nav_chat">Chat</string>
+    <string name="nav_vision">Vision &amp; Apps</string>
+    <string name="nav_code">Code Lab</string>
+    <string name="nav_memory">Memory</string>
+
+    <!-- Auth -->
+    <string name="auth_greeting">Nomoshkar · Namaste · Hi</string>
+    <string name="auth_title">Meet Maya</string>
+    <string name="auth_subtitle">Your warm, intelligent Bengali AI companion for voice, coding, Android building, and screen understanding.</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+    <string name="auth_privacy_note">Your conversations and memories stay private to your Google account.</string>
+
+    <!-- Chat -->
+    <string name="chat_input_placeholder">Ask Maya in Bengali, Hindi, or English…</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_voice_start">Speak to Maya</string>
+    <string name="chat_voice_stop">Stop listening</string>
+    <string name="chat_attach_image">Attach image or screenshot</string>
+    <string name="chat_clear">Clear chat</string>
+    <string name="chat_thinking">Maya is thinking…</string>
+    <string name="chat_speak_reply">Listen to reply</string>
+    <string name="chat_copy_reply">Copy reply</string>
+    <string name="chat_hey_maya_hint">Hey Maya — mic ready</string>
+
+    <!-- Control / Vision -->
+    <string name="vision_title">Screen &amp; App Control</string>
+    <string name="vision_subtitle">Analyze screenshots with Gemini Vision or jump straight to device apps and settings.</string>
+    <string name="vision_pick_screenshot">Pick Screenshot</string>
+    <string name="vision_analyze_button">Analyze with Maya</string>
+    <string name="vision_capture_accessibility">Read Current Screen Nodes</string>
+    <string name="apps_section_title">Quick Apps &amp; Settings</string>
+    <string name="permissions_section_title">Device Services Status</string>
+
+    <!-- Code Lab -->
+    <string name="code_title">Code Lab &amp; Builder</string>
+    <string name="code_tab_assistant">Code &amp; Debug</string>
+    <string name="code_tab_builder">Android Builder</string>
+    <string name="code_tab_saved">Saved Projects</string>
+    <string name="code_generate">Ask Maya</string>
+    <string name="builder_generate">Generate Project</string>
+
+    <!-- Memory -->
+    <string name="memory_title">Memory &amp; Companion</string>
+    <string name="memory_enable_title">Enable Maya Memory</string>
+    <string name="memory_enable_desc">Remember your name, preferences, and saved facts across conversations.</string>
+    <string name="memory_add">Add Memory</string>
+    <string name="memory_sign_out">Sign out</string>
+</resources>

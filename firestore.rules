@@ -1,0 +1,165 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmotion(val) {
+      return val is string && val in ['HAPPY', 'CALM', 'CURIOUS', 'EXCITED', 'SERIOUS', 'SAD'];
+    }
+
+    function isValidLanguage(val) {
+      return val is string && val in ['AUTO', 'BENGALI', 'HINDI', 'ENGLISH'];
+    }
+
+    function isValidMemoryCategory(val) {
+      return val is string && val in ['NAME', 'PREFERENCE', 'PROJECT', 'CONTEXT', 'GENERAL'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string &&
+        data.userId == userId &&
+        data.displayName is string && data.displayName.size() <= 60 &&
+        isValidLanguage(data.preferredLanguage) &&
+        data.memoryEnabled is bool &&
+        data.voiceReplyEnabled is bool &&
+        isValidEmotion(data.lastEmotion) &&
+        data.lastEmotionScore is int && data.lastEmotionScore >= 0 && data.lastEmotionScore <= 100 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidChatMessage(data, userId) {
+      return data.userId is string &&
+        data.userId == userId &&
+        data.role is string && data.role in ['USER', 'MAYA'] &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 12000 &&
+        isValidEmotion(data.emotion) &&
+        data.emotionScore is int && data.emotionScore >= 0 && data.emotionScore <= 100 &&
+        data.hasAttachment is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidMemoryItem(data, userId) {
+      return data.userId is string &&
+        data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 500 &&
+        isValidMemoryCategory(data.category) &&
+        data.pinned is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAndroidBlueprint(data, userId) {
+      return data.userId is string &&
+        data.userId == userId &&
+        data.appName is string && data.appName.size() >= 1 && data.appName.size() <= 80 &&
+        data.packageName is string && data.packageName.size() >= 1 && data.packageName.size() <= 120 &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 400 &&
+        data.folderTree is string && data.folderTree.size() >= 1 && data.folderTree.size() <= 4000 &&
+        data.manifestXml is string && data.manifestXml.size() >= 1 && data.manifestXml.size() <= 8000 &&
+        data.gradleKts is string && data.gradleKts.size() >= 1 && data.gradleKts.size() <= 8000 &&
+        data.mainActivityKt is string && data.mainActivityKt.size() >= 1 && data.mainActivityKt.size() <= 12000 &&
+        data.buildGuide is string && data.buildGuide.size() >= 1 && data.buildGuide.size() <= 4000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'displayName', 'preferredLanguage', 'memoryEnabled', 'voiceReplyEnabled', 'lastEmotion', 'lastEmotionScore', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'preferredLanguage', 'memoryEnabled', 'voiceReplyEnabled', 'lastEmotion', 'lastEmotionScore', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredLanguage', 'memoryEnabled', 'voiceReplyEnabled', 'lastEmotion', 'lastEmotionScore', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /messages/{messageId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(messageId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(messageId) &&
+          incoming().keys().hasAll(['userId', 'role', 'text', 'emotion', 'emotionScore', 'hasAttachment', 'createdAt']) &&
+          incoming().keys().hasOnly(['userId', 'role', 'text', 'emotion', 'emotionScore', 'hasAttachment', 'createdAt']) &&
+          isValidChatMessage(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(messageId) &&
+          isValidChatMessage(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().role == existing().role &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['text', 'emotion', 'emotionScore']);
+
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+
+      match /memories/{memoryId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(memoryId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(memoryId) &&
+          incoming().keys().hasAll(['userId', 'title', 'content', 'category', 'pinned', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'title', 'content', 'category', 'pinned', 'createdAt', 'updatedAt']) &&
+          isValidMemoryItem(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(memoryId) &&
+          isValidMemoryItem(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'category', 'pinned', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(memoryId);
+      }
+
+      match /projects/{projectId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(projectId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(projectId) &&
+          incoming().keys().hasAll(['userId', 'appName', 'packageName', 'summary', 'folderTree', 'manifestXml', 'gradleKts', 'mainActivityKt', 'buildGuide', 'createdAt']) &&
+          incoming().keys().hasOnly(['userId', 'appName', 'packageName', 'summary', 'folderTree', 'manifestXml', 'gradleKts', 'mainActivityKt', 'buildGuide', 'createdAt']) &&
+          isValidAndroidBlueprint(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(projectId);
+      }
+    }
+  }
+}

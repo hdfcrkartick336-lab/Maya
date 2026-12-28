@@ -1,0 +1,103 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User preferences, Maya memory toggle, voice toggle, and last detected emotion state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Preferred name Maya uses when greeting the user." },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["AUTO", "BENGALI", "HINDI", "ENGLISH"],
+          "description": "Preferred reply language mode."
+        },
+        "memoryEnabled": { "type": "boolean", "description": "Whether Maya injects saved memories into prompts." },
+        "voiceReplyEnabled": { "type": "boolean", "description": "Whether Maya auto-speaks new replies via TTS." },
+        "lastEmotion": {
+          "type": "string",
+          "enum": ["HAPPY", "CALM", "CURIOUS", "EXCITED", "SERIOUS", "SAD"],
+          "description": "Latest emotion state from Maya's Emotion Engine."
+        },
+        "lastEmotionScore": { "type": "integer", "description": "Intensity score from 0 to 100." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "preferredLanguage", "memoryEnabled", "voiceReplyEnabled", "lastEmotion", "lastEmotionScore", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Single conversation turn between the user and Maya.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "role": { "type": "string", "enum": ["USER", "MAYA"], "description": "Author of the message." },
+        "text": { "type": "string", "description": "Message text content." },
+        "emotion": {
+          "type": "string",
+          "enum": ["HAPPY", "CALM", "CURIOUS", "EXCITED", "SERIOUS", "SAD"],
+          "description": "Emotion tag for this turn."
+        },
+        "emotionScore": { "type": "integer", "description": "Emotion intensity from 0 to 100." },
+        "hasAttachment": { "type": "boolean", "description": "Whether an image attachment accompanied the prompt." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "role", "text", "emotion", "emotionScore", "hasAttachment", "createdAt"]
+    },
+    "MemoryItem": {
+      "title": "MemoryItem",
+      "description": "User-authored fact or preference that Maya remembers.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "title": { "type": "string", "description": "Short label for the memory." },
+        "content": { "type": "string", "description": "Detail Maya should remember." },
+        "category": {
+          "type": "string",
+          "enum": ["NAME", "PREFERENCE", "PROJECT", "CONTEXT", "GENERAL"],
+          "description": "Memory category."
+        },
+        "pinned": { "type": "boolean", "description": "Pinned memories are prioritized first." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "content", "category", "pinned", "createdAt", "updatedAt"]
+    },
+    "AndroidBlueprint": {
+      "title": "AndroidBlueprint",
+      "description": "Generated Android project scaffold from Maya's Android Builder.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "appName": { "type": "string", "description": "Generated Android app name." },
+        "packageName": { "type": "string", "description": "Generated package identifier." },
+        "summary": { "type": "string", "description": "Short architecture overview." },
+        "folderTree": { "type": "string", "description": "Project folder hierarchy." },
+        "manifestXml": { "type": "string", "description": "Generated AndroidManifest.xml." },
+        "gradleKts": { "type": "string", "description": "Generated app/build.gradle.kts." },
+        "mainActivityKt": { "type": "string", "description": "Generated MainActivity.kt starter." },
+        "buildGuide": { "type": "string", "description": "Step-by-step APK build guide." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "appName", "packageName", "summary", "folderTree", "manifestXml", "gradleKts", "mainActivityKt", "buildGuide", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user companion preferences and latest emotion state."
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Per-user chat history with Maya."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/MemoryItem" },
+      "description": "Per-user persistent memory cards."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/AndroidBlueprint" },
+      "description": "Per-user generated Android Builder blueprints."
+    }
+  }
+}
